@@ -26,7 +26,8 @@
 			FAN_MODE: 8,
 			PRESET_MODE: 16,
 			SWING_MODE: 32,
-			AUX_HEAT: 64
+			AUX_HEAT: 64,
+			SWING_HORIZONTAL_MODE: 512
 		})
 	);
 
@@ -108,6 +109,14 @@
 			icon: swingModeIcons?.[option] || 'mdi:fan'
 		}))
 	);
+
+	let optionsSwingHorizontalModes = $derived(
+		attributes?.swing_horizontal_modes?.map((option: string) => ({
+			id: option,
+			label: $lang(option) || option,
+			icon: 'mdi:arrow-left-right'
+		}))
+	);
 </script>
 
 {#if isOpen}
@@ -132,11 +141,7 @@
 					{/each}
 				</div>
 			{:else if optionsHvacModes}
-				<Select
-					options={optionsHvacModes}
-					placeholder={$lang('hvac_modes')}
-					value={entity?.state}
-					onchange={(event) => {
+				 {
 						if (event == null) return;
 						handleClick('hvac_mode', event);
 					}}
@@ -145,9 +150,7 @@
 		{/if}
 
 		{#if supports?.TARGET_TEMPERATURE}
-			<WheelPicker
-				stateObj={entity}
-				onchange={(event) => {
+			 {
 					handleClick('temperature', event);
 				}}
 			/>
@@ -234,6 +237,32 @@
 					onchange={(event) => {
 						if (event == null) return;
 						handleClick('swing_mode', event);
+					}}
+				/>
+			{/if}
+		{/if}
+
+		{#if attributes?.swing_horizontal_modes}
+			<h2>Chế độ xoay ngang</h2>
+			{#if attributes?.swing_horizontal_modes?.length <= MAX_ITEMS}
+				<div class="button-container">
+					{#each attributes?.swing_horizontal_modes as swingHorizontalMode (swingHorizontalMode)}
+						<button
+							onclick={() => handleClick('swing_horizontal_mode', swingHorizontalMode)}
+							class:selected={attributes?.swing_horizontal_mode === swingHorizontalMode}
+						>
+							{$lang(swingHorizontalMode) || swingHorizontalMode}
+						</button>
+					{/each}
+				</div>
+			{:else if optionsSwingHorizontalModes}
+				<Select
+					options={optionsSwingHorizontalModes}
+					placeholder="Chế độ xoay ngang"
+					value={attributes?.swing_horizontal_mode}
+					onchange={(event) => {
+						if (event == null) return;
+						handleClick('swing_horizontal_mode', event);
 					}}
 				/>
 			{/if}
