@@ -41,6 +41,30 @@
 		});
 	}
 
+	function onHvacChange(event: string | null) {
+		if (event == null) return;
+		handleClick('hvac_mode', event);
+	}
+
+	function onTempChange(event: number) {
+		handleClick('temperature', event);
+	}
+
+	function onFanChange(event: string | null) {
+		if (event == null) return;
+		handleClick('fan_mode', event);
+	}
+
+	function onSwingChange(event: string | null) {
+		if (event == null) return;
+		handleClick('swing_mode', event);
+	}
+
+	function onSwingHorizontalChange(event: string | null) {
+		if (event == null) return;
+		handleClick('swing_horizontal_mode', event);
+	}
+
 	/**
 	 * Handles change
 	 */
@@ -140,19 +164,12 @@
 					{/each}
 				</div>
 			{:else if optionsHvacModes}
-				 {
-						if (event == null) return;
-						handleClick('hvac_mode', event);
-					}}
-				/>
+				
 			{/if}
 		{/if}
 
 		{#if supports?.TARGET_TEMPERATURE}
-			 {
-					handleClick('temperature', event);
-				}}
-			/>
+			
 		{/if}
 
 		{#if supports?.TARGET_TEMPERATURE_RANGE}
@@ -207,10 +224,7 @@
 					options={optionsFanModes}
 					placeholder={$lang('fan_modes')}
 					value={attributes?.fan_mode}
-					onchange={(event) => {
-						if (event == null) return;
-						handleClick('fan_mode', event);
-					}}
+					onchange={onFanChange}
 				/>
 			{/if}
 		{/if}
@@ -233,10 +247,7 @@
 					options={optionsSwingModes}
 					placeholder={$lang('swing_modes')}
 					value={attributes?.swing_mode}
-					onchange={(event) => {
-						if (event == null) return;
-						handleClick('swing_mode', event);
-					}}
+					onchange={onSwingChange}
 				/>
 			{/if}
 		{/if}
@@ -259,10 +270,7 @@
 					options={optionsSwingHorizontalModes}
 					placeholder="Chế độ xoay ngang"
 					value={attributes?.swing_horizontal_mode}
-					onchange={(event) => {
-						if (event == null) return;
-						handleClick('swing_horizontal_mode', event);
-					}}
+					onchange={onSwingHorizontalChange}
 				/>
 			{/if}
 		{/if}
