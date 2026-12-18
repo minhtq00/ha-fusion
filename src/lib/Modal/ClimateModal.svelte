@@ -173,7 +173,7 @@
 			{/if}
 		{/if}
 
-		{#if supports?.TARGET_TEMPERATURE}
+		{#if attributes?.temperature != null}
 			<WheelPicker
 				stateObj={entity}
 				onchange={onTempChange}
