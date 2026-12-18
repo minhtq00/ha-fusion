@@ -164,12 +164,20 @@
 					{/each}
 				</div>
 			{:else if optionsHvacModes}
-				
+				<Select
+					options={optionsHvacModes}
+					placeholder={$lang('hvac_modes')}
+					value={entity?.state}
+					onchange={onHvacChange}
+				/>
 			{/if}
 		{/if}
 
 		{#if supports?.TARGET_TEMPERATURE}
-			
+			<WheelPicker
+				stateObj={entity}
+				onchange={onTempChange}
+			/>
 		{/if}
 
 		{#if supports?.TARGET_TEMPERATURE_RANGE}
