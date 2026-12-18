@@ -39,7 +39,6 @@
 			entity_id,
 			[service]: to_state
 		});
-		// console.debug('climate.set_' + service, '->', to_state);
 	}
 
 	/**
