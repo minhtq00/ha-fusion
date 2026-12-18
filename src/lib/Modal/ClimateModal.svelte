@@ -17,6 +17,15 @@
 	let entity_id = $derived(entity?.entity_id);
 	let attributes = $derived(entity?.attributes);
 	let supported_features = $derived(attributes?.supported_features);
+	// Normalize the optional horizontal swing list before rendering controls.
+	let swingHorizontalModes = $derived(
+		Array.isArray(attributes?.swing_horizontal_modes)
+			? [...new Set(attributes.swing_horizontal_modes.filter(
+				(option: unknown): option is string =>
+					typeof option === 'string' && option.trim().length > 0
+			))]
+			: []
+	);
 
 	let supports = $derived(
 		getSupport(supported_features, {
@@ -26,7 +35,8 @@
 			FAN_MODE: 8,
 			PRESET_MODE: 16,
 			SWING_MODE: 32,
-			AUX_HEAT: 64
+			AUX_HEAT: 64,
+			SWING_HORIZONTAL_MODE: 512
 		})
 	);
 
@@ -39,6 +49,14 @@
 			[service]: to_state
 		});
 		// console.debug('climate.set_' + service, '->', to_state);
+	}
+
+	/**
+	 * Handles change
+	 */
+	function onSwingHorizontalChange(event: string | null) {
+		if (event == null || !swingHorizontalModes.includes(event)) return;
+		handleClick('swing_horizontal_mode', event);
 	}
 
 	/**
@@ -106,6 +124,14 @@
 			id: option,
 			label: $lang(option),
 			icon: swingModeIcons?.[option] || 'mdi:fan'
+		}))
+	);
+
+	let optionsSwingHorizontalModes = $derived(
+		swingHorizontalModes.map((option: string) => ({
+			id: option,
+			label: $lang(option) || option,
+			icon: 'mdi:arrow-left-right'
 		}))
 	);
 </script>
@@ -235,6 +261,36 @@
 						if (event == null) return;
 						handleClick('swing_mode', event);
 					}}
+				/>
+			{/if}
+		{/if}
+
+		{#if swingHorizontalModes.length > 0}
+			<h2>{$lang('swing_horizontal_modes') || 'Chế độ xoay ngang'}</h2>
+			{#if swingHorizontalModes.length <= MAX_ITEMS}
+				<div class="button-container">
+					{#each swingHorizontalModes as swingHorizontalMode (swingHorizontalMode)}
+						<button
+							type="button"
+							title={$lang(swingHorizontalMode) || swingHorizontalMode}
+							onclick={() => onSwingHorizontalChange(swingHorizontalMode)}
+							class:selected={attributes?.swing_horizontal_mode === swingHorizontalMode}
+						>
+							<div class="icon">
+								<Icon icon="mdi:arrow-left-right" height="none" />
+							</div>
+							{$lang(swingHorizontalMode) || swingHorizontalMode}
+						</button>
+					{/each}
+				</div>
+			{:else if optionsSwingHorizontalModes.length > 0}
+				<Select
+					options={optionsSwingHorizontalModes}
+					placeholder={$lang('swing_horizontal_modes') || 'Chế độ xoay ngang'}
+					value={swingHorizontalModes.includes(attributes?.swing_horizontal_mode)
+						? attributes.swing_horizontal_mode
+						: null}
+					onchange={onSwingHorizontalChange}
 				/>
 			{/if}
 		{/if}
