@@ -140,21 +140,6 @@
 	<Modal>
 		{#snippet title()}<h1>{getName(sel, entity)}</h1>{/snippet}
 
-		<!-- Temporary diagnostics: remove this block after identifying the issue. -->
-		<div class="climate-debug">
-			<strong>Climate Debug</strong>
-			<p>Entity: {entity_id ?? 'undefined'}</p>
-			<p>Entity exists: {String(!!entity)}</p>
-			<p>Attributes exist: {String(!!attributes)}</p>
-			<p>Supported features: {supported_features ?? 'undefined'}</p>
-			<p>Horizontal support flag: {String(!!supports?.SWING_HORIZONTAL_MODE)}</p>
-			<p>Raw horizontal modes:</p>
-			<pre>{JSON.stringify(attributes?.swing_horizontal_modes ?? null, null, 2)}</pre>
-			<p>Normalized horizontal modes:</p>
-			<pre>{JSON.stringify(swingHorizontalModes, null, 2)}</pre>
-			<p>Current horizontal mode: {attributes?.swing_horizontal_mode ?? 'undefined'}</p>
-		</div>
-
 		{#if attributes?.hvac_modes}
 			<h2>{$lang('hvac_modes')}</h2>
 
@@ -280,7 +265,7 @@
 			{/if}
 		{/if}
 
-		{#if supports?.SWING_HORIZONTAL_MODE && swingHorizontalModes.length > 0}
+		{#if swingHorizontalModes.length > 0}
 			<h2>{$lang('swing_horizontal_modes') || 'Chế độ xoay ngang'}</h2>
 			{#if swingHorizontalModes.length <= MAX_ITEMS}
 				<div class="button-container">
@@ -315,25 +300,6 @@
 {/if}
 
 <style>
-	.climate-debug {
-		padding: 10px;
-		margin: 8px 0;
-		border: 1px solid #f0a000;
-		border-radius: 6px;
-		background: #222;
-		color: white;
-		font-size: 12px;
-		word-break: break-word;
-	}
-
-	.climate-debug p {
-		margin: 4px 0;
-	}
-
-	.climate-debug pre {
-		margin: 4px 0 8px;
-		white-space: pre-wrap;
-	}
 	.icon {
 		height: 1.25rem;
 		width: 1.25rem;
