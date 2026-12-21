@@ -266,7 +266,7 @@
 		{/if}
 
 		{#if swingHorizontalModes.length > 0}
-			<h2>{$lang('swing_horizontal_modes') || 'Chế độ xoay ngang'}</h2>
+			<h2>{$lang('ui::panel::lovelace::editor::features::types::climate-swing-horizontal-modes::data::swing_horizontal_modes')}</h2>
 			{#if swingHorizontalModes.length <= MAX_ITEMS}
 				<div class="button-container">
 					{#each swingHorizontalModes as swingHorizontalMode (swingHorizontalMode)}
