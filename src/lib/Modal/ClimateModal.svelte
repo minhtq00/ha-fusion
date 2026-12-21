@@ -240,7 +240,7 @@
 		{/if}
 
 		{#if attributes?.swing_modes}
-			<h2>{$lang('swing_modes')}</h2>
+			<h2>{$lang('swing_modes') || 'Xoay dọc'}</h2>
 			{#if attributes?.swing_modes?.length <= MAX_ITEMS}
 				<div class="button-container">
 					{#each attributes?.swing_modes as swingMode (swingMode)}
@@ -266,7 +266,7 @@
 		{/if}
 
 		{#if swingHorizontalModes.length > 0}
-			<h2>{$lang('ui::panel::lovelace::editor::features::types::climate-swing-horizontal-modes::data::swing_horizontal_modes')}</h2>
+			<h2>{$lang('ui::panel::lovelace::editor::features::types::climate-swing-horizontal-modes::data::swing_horizontal_modes') || 'Xoay ngang'}</h2>
 			{#if swingHorizontalModes.length <= MAX_ITEMS}
 				<div class="button-container">
 					{#each swingHorizontalModes as swingHorizontalMode (swingHorizontalMode)}
