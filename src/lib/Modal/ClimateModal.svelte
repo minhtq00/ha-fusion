@@ -13,6 +13,16 @@
 	// buttons or select, based on how many items
 	const MAX_ITEMS = 4;
 
+	const horizontalSwingLabelKey =
+		'ui::panel::lovelace::editor::features::types::climate-swing-horizontal-modes::data::swing_horizontal_modes';
+
+	function translatedLabel(key: string, fallback: string): string {
+		const value = $lang(key);
+		return typeof value === 'string' && value.trim() !== '' && value !== key
+			? value
+			: fallback;
+	}
+
 	let entity = $derived($states?.[sel?.entity_id]);
 	let entity_id = $derived(entity?.entity_id);
 	let attributes = $derived(entity?.attributes);
@@ -240,7 +250,7 @@
 		{/if}
 
 		{#if attributes?.swing_modes}
-			<h2>{$lang('swing_modes') || 'Xoay dọc'}</h2>
+			<h2>{translatedLabel('swing_modes', 'Xoay dọc')}</h2>
 			{#if attributes?.swing_modes?.length <= MAX_ITEMS}
 				<div class="button-container">
 					{#each attributes?.swing_modes as swingMode (swingMode)}
@@ -266,7 +276,7 @@
 		{/if}
 
 		{#if swingHorizontalModes.length > 0}
-			<h2>{$lang('ui::panel::lovelace::editor::features::types::climate-swing-horizontal-modes::data::swing_horizontal_modes') || 'Xoay ngang'}</h2>
+			<h2>{translatedLabel(horizontalSwingLabelKey, 'Xoay ngang')}</h2>
 			{#if swingHorizontalModes.length <= MAX_ITEMS}
 				<div class="button-container">
 					{#each swingHorizontalModes as swingHorizontalMode (swingHorizontalMode)}
@@ -286,7 +296,7 @@
 			{:else if optionsSwingHorizontalModes.length > 0}
 				<Select
 					options={optionsSwingHorizontalModes}
-					placeholder={$lang('swing_horizontal_modes') || 'Chế độ xoay ngang'}
+					placeholder={translatedLabel(horizontalSwingLabelKey, 'Xoay ngang')}
 					value={swingHorizontalModes.includes(attributes?.swing_horizontal_mode)
 						? attributes.swing_horizontal_mode
 						: null}
