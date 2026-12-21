@@ -250,7 +250,7 @@
 		{/if}
 
 		{#if attributes?.swing_modes}
-			<h2>{translatedLabel('swing_modes', 'Xoay dọc')}</h2>
+			<h2>Xoay dọc</h2>
 			{#if attributes?.swing_modes?.length <= MAX_ITEMS}
 				<div class="button-container">
 					{#each attributes?.swing_modes as swingMode (swingMode)}
@@ -265,7 +265,7 @@
 			{:else if optionsSwingModes}
 				<Select
 					options={optionsSwingModes}
-					placeholder={$lang('swing_modes')}
+					placeholder="Xoay dọc"
 					value={attributes?.swing_mode}
 					onchange={(event) => {
 						if (event == null) return;
