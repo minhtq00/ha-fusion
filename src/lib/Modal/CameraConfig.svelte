@@ -40,7 +40,38 @@
 			/>
 		{/if}
 
-		<h2>{$lang('live')}</h2>
+		<h2>Camera source</h2>
+		<div class="button-container">
+			<button
+				class:selected={sel?.camera_source !== 'go2rtc'}
+				onclick={() => set('camera_source', 'homeassistant')}
+				use:Ripple={$ripple}
+			>
+				Home Assistant
+			</button>
+			<button
+				class:selected={sel?.camera_source === 'go2rtc'}
+				onclick={() => set('camera_source', 'go2rtc')}
+				use:Ripple={$ripple}
+			>
+				go2rtc
+			</button>
+		</div>
+
+		{#if sel?.camera_source === 'go2rtc'}
+			<h2>go2rtc stream name</h2>
+			<input
+				type="text"
+				value={sel?.stream_name || ''}
+				placeholder="e.g. driveway"
+				oninput={(event) => set('stream_name', event.currentTarget.value)}
+			/>
+			<p class="help-text">
+				The shared server URL is read from Home Assistant helper input_text.go2rtc_url.
+				Create this helper and enter your go2rtc base URL there.
+			</p>
+		{:else}
+			<h2>{$lang('live')}</h2>
 
 		<div class="button-container">
 			<button class:selected={!sel?.stream} onclick={() => set('stream')} use:Ripple={$ripple}>
@@ -55,6 +86,7 @@
 				{$lang('yes')}
 			</button>
 		</div>
+		{/if}
 
 		<h2>{$lang('size')}</h2>
 
@@ -118,6 +150,23 @@
 </ConfigModal>
 
 <style>
+	.help-text {
+		font-size: 0.85rem;
+		opacity: 0.75;
+		margin: 0.5rem 0 1rem;
+	}
+
+	input {
+		box-sizing: border-box;
+		width: 100%;
+		padding: 0.7rem;
+		border: 1px solid var(--theme-border, rgba(127, 127, 127, 0.4));
+		border-radius: 0.5rem;
+		background: var(--theme-card-background, transparent);
+		color: inherit;
+		font: inherit;
+	}
+
 	h2:first-letter {
 		text-transform: uppercase;
 	}
