@@ -36,6 +36,16 @@
 	// should try that API before falling back to a still image.
 	let effective_stream_type = $derived(frontend_stream_type || (sel?.stream ? 'hls' : undefined));
 	let size = $derived(sel?.size === 'contain' ? 'contain' : 'cover');
+	let useGo2rtc = $derived((sel as any)?.camera_source === 'go2rtc');
+	let go2rtcStreamName = $derived(String((sel as any)?.stream_name || '').trim());
+	let go2rtcBaseUrl = $derived(
+		String($states?.['input_text.go2rtc_url']?.state || '').trim()
+	);
+	let go2rtcPlayerUrl = $derived.by(() => {
+		if (!go2rtcStreamName) return undefined;
+		const baseUrl = go2rtcBaseUrl.replace(/\/+$/, '');
+		return `${baseUrl}/stream.html?src=${encodeURIComponent(go2rtcStreamName)}&mode=webrtc`;
+	});
 
 	let cameraProps = $derived({
 		entity,
@@ -105,7 +115,21 @@
 		</div>
 	{/if}
 
-	{#if effective_stream_type === 'hls'}
+	{#if useGo2rtc}
+		{#if go2rtcPlayerUrl}
+			<iframe
+				title={`go2rtc stream: ${go2rtcStreamName}`}
+				src={go2rtcPlayerUrl}
+				allow="autoplay; fullscreen; picture-in-picture"
+				allowfullscreen
+				onload={() => (loaderVisible = false)}
+			></iframe>
+		{:else if !go2rtcBaseUrl}
+			<div class="go2rtc-error">Set the go2rtc server URL in Home Assistant helper input_text.go2rtc_url.</div>
+		{:else}
+			<div class="go2rtc-error">Set a go2rtc stream name in this camera's settings.</div>
+		{/if}
+	{:else if effective_stream_type === 'hls'}
 		<!-- hls -->
 		{#await import('$lib/Main/Camera/HLS.svelte') then HLS}
 			<HLS.default
@@ -131,10 +155,12 @@
 		{/await}
 	{/if}
 
-	<!-- camera_proxy -->
-	{#await import('$lib/Main/Camera/Proxy.svelte') then Proxy}
-		<Proxy.default bind:loaderVisible {...cameraProps} {stream_url} />
-	{/await}
+	{#if !useGo2rtc}
+		<!-- camera_proxy -->
+		{#await import('$lib/Main/Camera/Proxy.svelte') then Proxy}
+			<Proxy.default bind:loaderVisible {...cameraProps} {stream_url} />
+		{/await}
+	{/if}
 
 	<!-- info -->
 	{#if muted && !responsive && sel?.hide_overlay !== true}
@@ -156,6 +182,28 @@
 		transform: scale(0.5);
 		z-index: 1;
 		pointer-events: none;
+	}
+
+	iframe {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
+		z-index: 1;
+		background: #000;
+	}
+
+	.go2rtc-error {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		padding: 1rem;
+		text-align: center;
+		background: #111;
+		color: white;
+		z-index: 2;
 	}
 
 	button {
