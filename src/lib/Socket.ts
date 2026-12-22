@@ -50,6 +50,12 @@ const options = {
 };
 
 let tokenPromptOpen = false;
+let currentAuth: Auth | undefined;
+
+/** Current Home Assistant access token, including refreshed tokens. */
+export function getAccessToken() {
+	return currentAuth?.accessToken;
+}
 
 function trackSubscription(subscription: Promise<unknown>, channel: string) {
 	void subscription.catch((error) => {
@@ -102,6 +108,10 @@ export async function authentication(configuration: Configuration) {
 			});
 			if (auth.expired) await auth.refreshAccessToken();
 		}
+
+		// Keep the Auth object so same-origin backend requests can prove the
+		// current HA login without exposing the token in a URL or iframe.
+		currentAuth = auth;
 
 		// connection
 		const conn = await createConnection({ auth });
