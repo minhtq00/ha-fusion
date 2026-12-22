@@ -17,20 +17,30 @@
 	<Modal size="large">
 		{#snippet title()}<h1>{getName(sel, $states?.[sel?.entity_id])}</h1>{/snippet}
 
-		<div>
+		<div class="camera-modal-player">
 			<Camera {sel} responsive={true} muted={false} controls={true} />
 		</div>
 	</Modal>
 {/if}
 
 <style>
-	div {
+	.camera-modal-player {
 		position: relative;
-		margin-top: 1rem;
+		display: block;
 		width: 100%;
 		aspect-ratio: 16 / 9;
+		height: auto;
 		min-height: 16rem;
+		max-height: 65vh;
+		margin-top: 1rem;
 		overflow: hidden;
 		border-radius: 0.6rem;
+	}
+
+	.camera-modal-player :global(button) {
+		display: block;
+		width: 100% !important;
+		height: 100% !important;
+		min-height: 0;
 	}
 </style>
