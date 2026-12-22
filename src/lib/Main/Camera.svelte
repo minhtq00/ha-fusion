@@ -47,31 +47,6 @@
 	let go2rtcAuthorized = $state(false);
 	let go2rtcAuthError = $state('');
 
-	// go2rtc stream.html runs on the same origin through the existing /go2rtc
-	// NPM custom location. Its video-stream element exposes the native video
-	// element as `player.video`; mute it once when the iframe has initialized.
-	// The native controls stay enabled, allowing manual unmute/mute.
-	function muteGo2rtcFrame(frame: HTMLIFrameElement | undefined) {
-		try {
-			const doc = frame?.contentDocument;
-			if (!doc) return;
-
-			doc.querySelectorAll<HTMLElement>('video-stream').forEach((player) => {
-				const video = (player as HTMLElement & { video?: HTMLVideoElement }).video;
-				if (video) {
-					video.defaultMuted = true;
-					video.muted = true;
-				}
-			});
-		} catch (error) {
-			// A cross-origin frame cannot be controlled. This should not happen
-			// with the current same-origin /go2rtc reverse-proxy path.
-			console.warn('Unable to apply default mute to go2rtc player:', error);
-		}
-	}
-
-	let go2rtcFrame: HTMLIFrameElement | undefined;
-
 	// Obtain a short-lived HttpOnly ticket from HA-Fusion. The backend validates
 	// the current HA access token before allowing stream.html or /api/ws.
 	$effect(() => {
@@ -192,11 +167,7 @@
 				src={go2rtcPlayerUrl}
 				allow="autoplay; fullscreen; picture-in-picture"
 				allowfullscreen
-				bind:this={go2rtcFrame}
-				onload={() => {
-					loaderVisible = false;
-					muteGo2rtcFrame(go2rtcFrame);
-				}}
+				onload={() => (loaderVisible = false)}
 			></iframe>
 		{:else if !go2rtcStreamName}
 			<div class="go2rtc-error">Set a go2rtc stream name in this camera's settings.</div>
