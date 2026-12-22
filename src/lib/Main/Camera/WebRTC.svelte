@@ -82,9 +82,6 @@
 			});
 			if (currentAttempt !== attempt) return;
 
-			// Start every newly attached camera session muted. Native video controls
-			// remain enabled so the user can manually unmute when needed.
-			if (video) video.muted = true;
 			peerConnection = new RTCPeerConnection(clientConfig.configuration);
 			remoteStream = new MediaStream();
 			stream_url = remoteStream;
@@ -222,7 +219,7 @@
 
 <video
 	bind:this={video}
-	muted
+	{muted}
 	{controls}
 	style:display={$editMode && !allowEditStream ? 'none' : 'initial'}
 	style:visibility={stream_url ? 'visible' : 'hidden'}
