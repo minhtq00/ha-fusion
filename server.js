@@ -200,14 +200,26 @@ const server = app.listen(PORT, () => {
 // WebSocket upgrades bypass Express middleware, so authenticate the cookie
 // explicitly before handing the signaling socket to go2rtc.
 server.on('upgrade', async (req, socket, head) => {
-	const pathname = new URL(req.url, 'http://localhost').pathname;
-	if (pathname !== '/api/ws') return;
+	const requestUrl = new URL(req.url, 'http://localhost');
+	const pathname = requestUrl.pathname;
+
+	// stream.html is served below /go2rtc/, so go2rtc builds its signaling
+	// URL as /go2rtc/api/ws. WebSocket upgrades bypass Express middleware;
+	// accept both the prefixed and legacy unprefixed endpoint, authenticate
+	// the camera session, then strip /go2rtc before proxying upstream.
+	const isGo2rtcWebSocket = pathname === '/go2rtc/api/ws' || pathname === '/api/ws';
+	if (!isGo2rtcWebSocket) return;
 
 	try {
 		const id = readCookie(req, CAMERA_SESSION_COOKIE);
 		const session = id && cameraSessions.get(id);
 		if (!session || session.expiresAt <= Date.now()) throw new Error('Missing or expired camera session');
 		if (!(await validateHaToken(session.token, session.hassUrl))) throw new Error('Home Assistant login expired');
+
+		if (pathname === '/go2rtc/api/ws') {
+			req.url = `/api/ws${requestUrl.search}`;
+		}
+
 		req.go2rtcUrl = session.go2rtcUrl;
 		go2rtcProxy.upgrade(req, socket, head);
 	} catch {
