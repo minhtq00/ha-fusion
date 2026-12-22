@@ -27,5 +27,15 @@
 	div {
 		position: relative;
 		margin-top: 1rem;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		min-height: 18rem;
+		overflow: hidden;
+		border-radius: 0.6rem;
+	}
+
+	:global(div > button) {
+		width: 100% !important;
+		height: 100% !important;
 	}
 </style>
