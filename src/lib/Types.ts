@@ -196,6 +196,8 @@ export interface CameraItem {
 	id?: number;
 	entity_id?: string;
 	stream?: boolean;
+	camera_source?: 'homeassistant' | 'go2rtc';
+	stream_name?: string;
 	size?: string;
 	hide_mobile?: boolean;
 	hide_overlay?: boolean;
