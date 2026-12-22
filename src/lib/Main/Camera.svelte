@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { editMode, itemHeight, states } from '$lib/Stores';
+	import { editMode, itemHeight, states, connected } from '$lib/Stores';
 	import { openModal } from '$lib/Modals';
 	import Loader from '$lib/Components/Loader.svelte';
 	import { writable } from 'svelte/store';
 	import type { CameraItem } from '$lib/Types';
+	import { getAccessToken } from '$lib/Socket';
 
 	let {
 		sel,
@@ -38,13 +39,57 @@
 	let size = $derived(sel?.size === 'contain' ? 'contain' : 'cover');
 	let useGo2rtc = $derived((sel as any)?.camera_source === 'go2rtc');
 	let go2rtcStreamName = $derived(String((sel as any)?.stream_name || '').trim());
-	let go2rtcBaseUrl = $derived(
-		String($states?.['input_text.go2rtc_url']?.state || '').trim()
+	let go2rtcPlayerUrl = $derived(
+		go2rtcStreamName
+			? `/go2rtc/stream.html?src=${encodeURIComponent(go2rtcStreamName)}&mode=webrtc`
+			: undefined
 	);
-	let go2rtcPlayerUrl = $derived.by(() => {
-		if (!go2rtcStreamName) return undefined;
-		const baseUrl = go2rtcBaseUrl.replace(/\/+$/, '');
-		return `${baseUrl}/stream.html?src=${encodeURIComponent(go2rtcStreamName)}&mode=webrtc`;
+	let go2rtcAuthorized = $state(false);
+	let go2rtcAuthError = $state('');
+
+	// Obtain a short-lived HttpOnly ticket from HA-Fusion. The backend validates
+	// the current HA access token before allowing stream.html or /api/ws.
+	$effect(() => {
+		const hassConnected = $connected;
+		if (!useGo2rtc || !go2rtcStreamName || !hassConnected) {
+			go2rtcAuthorized = false;
+			go2rtcAuthError = useGo2rtc && go2rtcStreamName ? 'Waiting for Home Assistant login…' : '';
+			return;
+		}
+
+		let active = true;
+		let timer: ReturnType<typeof setInterval> | undefined;
+		const requestTicket = async () => {
+			try {
+				const token = getAccessToken();
+				if (!token) throw new Error('Home Assistant login is not ready');
+				const response = await fetch('/api/camera/ticket', {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { Authorization: `Bearer ${token}` }
+				});
+				const result = await response.json().catch(() => ({}));
+				if (!response.ok) {
+					throw new Error(result?.error || `Camera authorization failed (${response.status})`);
+				}
+				if (active) {
+					go2rtcAuthorized = true;
+					go2rtcAuthError = '';
+				}
+			} catch (error) {
+				if (active) {
+					go2rtcAuthorized = false;
+					go2rtcAuthError = error instanceof Error ? error.message : 'Camera authorization failed';
+				}
+			}
+		};
+
+		void requestTicket();
+		timer = setInterval(requestTicket, 5 * 60 * 1000);
+		return () => {
+			active = false;
+			if (timer) clearInterval(timer);
+		};
 	});
 
 	let cameraProps = $derived({
@@ -116,7 +161,7 @@
 	{/if}
 
 	{#if useGo2rtc}
-		{#if go2rtcPlayerUrl}
+		{#if go2rtcPlayerUrl && go2rtcAuthorized}
 			<iframe
 				title={`go2rtc stream: ${go2rtcStreamName}`}
 				src={go2rtcPlayerUrl}
@@ -124,10 +169,10 @@
 				allowfullscreen
 				onload={() => (loaderVisible = false)}
 			></iframe>
-		{:else if !go2rtcBaseUrl}
-			<div class="go2rtc-error">Set the go2rtc server URL in Home Assistant helper input_text.go2rtc_url.</div>
-		{:else}
+		{:else if !go2rtcStreamName}
 			<div class="go2rtc-error">Set a go2rtc stream name in this camera's settings.</div>
+		{:else}
+			<div class="go2rtc-error">{go2rtcAuthError || 'Authorizing camera access with Home Assistant…'}</div>
 		{/if}
 	{:else if effective_stream_type === 'hls'}
 		<!-- hls -->
