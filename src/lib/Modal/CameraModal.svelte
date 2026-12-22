@@ -33,9 +33,4 @@
 		overflow: hidden;
 		border-radius: 0.6rem;
 	}
-
-	:global(div > button) {
-		width: 100% !important;
-		height: 100% !important;
-	}
 </style>
