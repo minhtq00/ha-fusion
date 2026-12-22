@@ -67,8 +67,8 @@
 				oninput={(event) => set('stream_name', event.currentTarget.value)}
 			/>
 			<p class="help-text">
-				The shared server URL is read from Home Assistant helper input_text.go2rtc_url.
-				Create this helper and enter your go2rtc base URL there.
+				The server URL is read from Home Assistant helper input_text.go2rtc_url.
+				Set it to the LAN address reachable by HA-Fusion, e.g. http://192.168.1.250:1984.
 			</p>
 		{:else}
 			<h2>{$lang('live')}</h2>
