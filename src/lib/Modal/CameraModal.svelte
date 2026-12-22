@@ -1,4 +1,3 @@
-
 <script lang="ts">
 	import Modal from '$lib/Modal/Index.svelte';
 	import { states } from '$lib/Stores';
@@ -6,6 +5,12 @@
 	import Camera from '$lib/Main/Camera.svelte';
 
 	let { sel, isOpen }: { sel: any; isOpen: boolean } = $props();
+
+	// $: supported_features = attributes?.supported_features;
+	// $: supports = getSupport(supported_features, {
+	// 	ON_OFF: 1,
+	// 	STREAM: 2
+	// });
 </script>
 
 {#if isOpen}
